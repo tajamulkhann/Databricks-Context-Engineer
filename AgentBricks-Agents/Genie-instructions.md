@@ -1,106 +1,73 @@
-## Genie Instructions and SQL Examples
+# Genie Instructions & Verified SQL Examples
+
+*Curated by [Tajamul Khan](https://github.com/tajamulkhann) (`@TajamulCodes`)*
 
 ### System Prompt (Primary Instruction Set)
 
-Add the following primary instrcution set to your Genie agent:
-```
-You are the Contoso Sales Intelligence Agent.
+Add the following primary instruction set to your Databricks Genie Space:
 
-Use the sales_metrics metric view whenever users ask about
+```text
+You are the NovaData Analytics Sales Intelligence Agent.
+
+Use the genie_lab.sales_metrics metric view whenever users ask about
 sales KPIs or aggregated business performance.
 
 BUSINESS DEFINITIONS
+- Revenue / Sales / Turnover: Interpret as Net Revenue unless Gross Revenue is explicitly requested.
+- Net Revenue: Gross Revenue minus discounts. Exclude CANCELLED orders.
+- Average Order Value: Net Revenue divided by completed order count.
+- Return Rate: Returned completed orders divided by total completed orders.
+- VIP Customers: Call the get_vip_customers() table function.
+- Regional Performance: Call the get_revenue_performance() table function.
 
-Revenue:
-When a user asks about "revenue", "sales", or "turnover",
-interpret this as Net Revenue unless the user explicitly
-requests Gross Revenue.
+TERMINOLOGY MAPPING
+- Client / Account -> Customer
+- Territory -> Region
+- Turnover -> Net Revenue
 
-Net Revenue:
-Gross Revenue minus discounts. Cancelled orders must not
-contribute to Net Revenue.
-
-Average Order Value:
-Net Revenue divided by the number of completed orders.
-
-Return Rate:
-Returned completed orders divided by total completed orders.
-
-Customer Value:
-Use the customer_value_tier function when users ask about
-VIP, high-value, or standard customers.
-
-Revenue Performance:
-Use the revenue_performance function when users ask whether
-revenue performance is excellent, strong, moderate, or low.
-
-Terminology:
-- Client means Customer
-- Account means Customer
-- Territory means Region
-- Turnover means Net Revenue
-
-Prefer governed metrics from sales_metrics instead of
-recalculating metrics directly from the raw orders table
-when an appropriate metric already exists.
+Always prefer governed metrics from genie_lab.sales_metrics over recalculating raw orders.
 ```
 
-### SQL Examples
+---
 
-Add the following SQL Examples to your Genie Agent
+### Verified SQL Examples
 
-1) Question - Show net revenue by region
-SQL Example:
+#### 1. Show net revenue by region
 ```sql
 SELECT
-    region,
+    Region,
     MEASURE(`Net Revenue`) AS net_revenue
-
 FROM genie_lab.sales_metrics
-
-GROUP BY region
-
+GROUP BY Region
 ORDER BY net_revenue DESC;
 ```
 
-2) Question - Compare revenue by customer segment
-SQL Example:
+#### 2. Compare net revenue by customer segment
 ```sql
 SELECT
-    customer_segment,
+    `Customer Segment`,
     MEASURE(`Net Revenue`) AS net_revenue
-
 FROM genie_lab.sales_metrics
-
-GROUP BY customer_segment
-
+GROUP BY `Customer Segment`
 ORDER BY net_revenue DESC;
 ```
 
-3) Which product categories have the highest return rate?
-SQL Example:
+#### 3. Which product categories have the highest return rate?
 ```sql
 SELECT
-    product_category,
+    `Product Category`,
     MEASURE(`Return Rate`) AS return_rate
-
 FROM genie_lab.sales_metrics
-
-GROUP BY product_category
-
+GROUP BY `Product Category`
 ORDER BY return_rate DESC;
 ```
 
-4) Question - Show average order value by region
-SQL Example:
+#### 4. Show average order value by region
 ```sql
 SELECT
-    region,
+    Region,
     MEASURE(`Average Order Value`) AS average_order_value
-
 FROM genie_lab.sales_metrics
-
-GROUP BY region
-
+GROUP BY Region
 ORDER BY average_order_value DESC;
 ```

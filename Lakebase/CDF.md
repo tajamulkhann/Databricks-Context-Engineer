@@ -1,53 +1,39 @@
-## Change Data Feed (CDF) with Lakebase Postgres
+# Change Data Feed (CDF) with Lakebase Postgres
 
-### Create the Lakebase table
+*Curated by [Tajamul Khan](https://github.com/tajamulkhann) (`@TajamulCodes`)*
 
-Open your Lakebase SQL Editor and run:
+### 1. Create the Operational Table
+Run in your Lakebase SQL Editor:
 ```sql
 CREATE TABLE customer_orders (
-    order_id INTEGER NOT NULL,
-    customer_name TEXT NOT NULL,
-    product TEXT NOT NULL,
-    amount BIGINT NOT NULL,
-    status TEXT NOT NULL,
-    PRIMARY KEY (order_id)
+    order_id      INTEGER NOT NULL PRIMARY KEY,
+    customer_name TEXT    NOT NULL,
+    product       TEXT    NOT NULL,
+    amount        BIGINT  NOT NULL,
+    status        TEXT    NOT NULL
 );
 ```
 
-### Add some initial orders
-
+### 2. Insert Initial Records
 ```sql
-INSERT INTO customer_orders
-    (order_id, customer_name, product, amount, status)
+INSERT INTO customer_orders (order_id, customer_name, product, amount, status)
 VALUES
-    (1001, 'Alice', 'Laptop', 1200, 'PLACED'),
-    (1002, 'Bob', 'Headphones', 200, 'PLACED'),
-    (1003, 'Charlie', 'Monitor', 450, 'PLACED');
+    (1001, 'Aarav',  'Laptop',     1200, 'PLACED'),
+    (1002, 'Meera',  'Headphones',  200, 'PLACED'),
+    (1003, 'Rohan',  'Monitor',     450, 'PLACED');
 ```
 
-### Enable full row information for changes
-
+### 3. Enable Full Row Change Tracking
 ```sql
 ALTER TABLE customer_orders
 REPLICA IDENTITY FULL;
 ```
 
-### Test INSERT
-
-Now pretend a customer places a new order.
-
-Run in Lakebase:
-
+### 4. Test Live `INSERT` & `UPDATE` Capture
 ```sql
-INSERT INTO customer_orders
-    (order_id, customer_name, product, amount, status)
-VALUES
-    (1004, 'David', 'Keyboard', 100, 'PLACED');
-```
+INSERT INTO customer_orders (order_id, customer_name, product, amount, status)
+VALUES (1004, 'Ananya', 'Mechanical Keyboard', 150, 'PLACED');
 
-### Test UPDATE
-
-```sql
 UPDATE customer_orders
 SET status = 'SHIPPED'
 WHERE order_id = 1004;
